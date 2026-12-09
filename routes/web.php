@@ -15,8 +15,9 @@ Route::get('/search', [SearchController::class, 'index'])->name('search.index');
 
 // The Correspondence Routes
 Route::get('/correspondence', [CorrespondenceController::class, 'create'])->name('correspondence.create');
+// Caps every post, bots included; the controller separately caps letters actually sent.
 Route::post('/correspondence', [CorrespondenceController::class, 'store'])
-    ->middleware('throttle:3,60')
+    ->middleware('throttle:10,60')
     ->name('correspondence.store');
 
 Route::middleware('auth')->group(function () {

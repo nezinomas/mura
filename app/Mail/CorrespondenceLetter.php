@@ -10,21 +10,18 @@ class CorrespondenceLetter extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $messageBody;
-    public $senderEmail;
+    public function __construct(
+        public string $messageBody,
+        public string $senderEmail,
+    ) {}
 
-    public function __construct($messageBody, $senderEmail)
+    public function build(): static
     {
-        $this->messageBody = $messageBody;
-        $this->senderEmail = $senderEmail;
-    }
-
-    public function build()
-    {
+        // Plain text only: a visitor's markup must never render in the publisher's inbox.
         $mail = $this->subject('mura. Correspondence')
-                     ->html($this->messageBody); // Send raw text directly
+            ->text('mail.correspondence-text');
 
-        if ($this->senderEmail) {
+        if ($this->senderEmail !== '') {
             $mail->replyTo($this->senderEmail);
         }
 
