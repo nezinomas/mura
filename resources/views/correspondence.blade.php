@@ -21,6 +21,11 @@
 
         <form action="{{ route('correspondence.store') }}" method="POST" class="space-y-8" novalidate="">
             @csrf
+            <input type="hidden" name="started_at" value="{{ $startedAt }}">
+
+            <div aria-hidden="true" class="absolute -left-[9999px]">
+                <input type="text" name="subject_line" id="subject_line" tabindex="-1" autocomplete="off" value="">
+            </div>
 
             <x-floating-input 
                 id="email"
