@@ -58,3 +58,29 @@ test('password can be reset with valid token', function () {
         return true;
     });
 });
+
+test('one address gets five reset links an hour, whatever the emails', function () {
+    Notification::fake();
+
+    $users = User::factory()->count(6)->create();
+    foreach ($users as $user) {
+        $response = $this->post('/forgot-password', ['email' => $user->email]);
+    }
+
+    $response->assertTooManyRequests();
+    Notification::assertSentTimes(ResetPassword::class, 5);
+});
+
+test('a reset link limit holds back only the address that reached it', function () {
+    Notification::fake();
+
+    $users = User::factory()->count(6)->create();
+    foreach ($users as $user) {
+        $this->post('/forgot-password', ['email' => $user->email]);
+    }
+
+    $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.7'])
+        ->post('/forgot-password', ['email' => $users->last()->email]);
+
+    Notification::assertSentTo($users->last(), ResetPassword::class);
+});
